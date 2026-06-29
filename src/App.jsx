@@ -211,22 +211,22 @@ const STYLES = `
 @media (hover:none){ .kbdhint,.enthint{display:none} }
 
 /* ---------- table ovale ---------- */
-.table-oval{position:relative; width:100%; max-width:680px; margin:8px auto 4px; aspect-ratio:16/10}
+.table-oval{position:relative; width:100%; max-width:min(95vw,1400px); max-height:calc(100dvh - 240px); aspect-ratio:16/10; margin:0 auto}
 .felt-oval{position:absolute; inset:3% 1%; border-radius:50%/50%;
   background:radial-gradient(120% 130% at 50% 28%, #18402f 0%, #0e2c1f 62%, #0a2418 100%);
   border:9px solid #16321f; box-shadow:0 0 0 2px var(--line2) inset, inset 0 0 60px rgba(0,0,0,.5), var(--shadow)}
 .oval-pot{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; pointer-events:none; width:60%}
 .oval-pot .lbl{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.22em; font-size:11px; color:var(--muted); font-weight:600}
-.oval-pot .amt{font-family:'Oswald',sans-serif; font-weight:700; font-size:42px; line-height:1; color:var(--gold); text-shadow:0 0 24px rgba(236,201,115,.25); font-variant-numeric:tabular-nums}
+.oval-pot .amt{font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(42px,3.8vw,54px); line-height:1; color:var(--gold); text-shadow:0 0 24px rgba(236,201,115,.25); font-variant-numeric:tabular-nums}
 .oval-pot .street{display:inline-block; margin-top:6px; font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.16em; font-size:11px; color:var(--text); background:var(--surface); border:1px solid var(--line); padding:3px 12px; border-radius:999px; font-weight:600}
 
-.oval-seat{position:absolute; width:108px; transform:translate(-50%,-50%); z-index:2}
+.oval-seat{position:absolute; width:clamp(100px,8.5vw,148px); transform:translate(-50%,-50%); z-index:2}
 .seat-mini{position:relative; isolation:isolate; background:linear-gradient(180deg,var(--surface),var(--felt2)); border:1px solid var(--line); border-radius:12px; padding:8px 8px 7px; text-align:center; box-shadow:var(--shadow); transition:box-shadow .2s,border-color .2s}
 .seat-mini.act{border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 0 24px rgba(236,201,115,.32)}
 .seat-mini.folded{opacity:.4}
 .seat-mini.out{opacity:.3}
-.seat-mini .nm{display:flex; align-items:center; justify-content:center; gap:5px; font-weight:600; font-size:13px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.seat-mini .stack{font-family:'Oswald',sans-serif; font-weight:700; font-size:19px; line-height:1.1; margin-top:2px; font-variant-numeric:tabular-nums}
+.seat-mini .nm{display:flex; align-items:center; justify-content:center; gap:5px; font-weight:600; font-size:clamp(10px,0.9vw,14px); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.seat-mini .stack{font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(15px,1.45vw,22px); line-height:1.1; margin-top:2px; font-variant-numeric:tabular-nums}
 .tags-mini{position:absolute; top:-10px; left:50%; transform:translateX(-50%); display:flex; gap:3px; z-index:3}
 .dchip{width:19px; height:19px; border-radius:50%; background:#fff; color:#1a1206; font-family:'Oswald',sans-serif; font-weight:700; font-size:11px; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.4)}
 
@@ -293,6 +293,17 @@ const STYLES = `
 .ptrow .pt-col.up{color:var(--green)} .ptrow .pt-col.down{color:var(--red)}
 
 @media (prefers-reduced-motion: reduce){ .seat,.bigbtn,.seat-mini{transition:none} .bet-chip{animation:none} }
+
+
+/* ---- game layout plein écran ---- */
+.pk-game{display:flex; flex-direction:column; min-height:100dvh}
+.pk-game-hdr{flex-shrink:0; border-bottom:1px solid var(--line)}
+.pk-game-hdr-in{max-width:840px; margin:0 auto; padding:12px 16px 8px}
+.pk-game-hdr-in .tbar{margin-bottom:6px}
+.pk-game-hdr-in .lvlbar{margin-top:0}
+.pk-game-main{flex:1; display:flex; flex-direction:column; padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+.pk-game-zone{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:8px 16px; overflow:hidden}
+.pk-game-cards{max-width:760px; margin:0 auto; width:100%; padding:0 16px}
 `;
 
 /* ---------- helpers ---------- */
@@ -2128,61 +2139,68 @@ export default function App() {
   );
 
   return (
-    <div className="pk-root">
+    <div className="pk-root pk-game">
       <style>{STYLES}</style>
-      <div className="wrap">
-        <div className="tbar">
-          <div className="brand">
-            <span className="chip" />
-            <h1>Poker Banque</h1>
+
+      {/* HEADER — centré, largeur raisonnable */}
+      <div className="pk-game-hdr">
+        <div className="pk-game-hdr-in">
+          <div className="tbar">
+            <div className="brand">
+              <span className="chip" />
+              <h1>Poker Banque</h1>
+            </div>
+            <div className="row" style={{ gap: 6 }}>
+              <button
+                className={"iconbtn" + (soundOn ? "" : " muted")}
+                onClick={toggleSound}
+                title={soundOn ? "Son activé" : "Son coupé"}
+                aria-label={soundOn ? "Couper le son" : "Activer le son"}
+              >
+                {soundOn ? "🔔" : "🔕"}
+              </button>
+              <button
+                className="iconbtn"
+                onClick={undo}
+                disabled={!history.length}
+              >
+                ↶ Annuler
+              </button>
+              <button className="iconbtn" onClick={() => setManageOpen(true)}>
+                Gérer
+              </button>
+            </div>
           </div>
-          <div className="row" style={{ gap: 6 }}>
-            <button
-              className={"iconbtn" + (soundOn ? "" : " muted")}
-              onClick={toggleSound}
-              title={soundOn ? "Son activé" : "Son coupé"}
-              aria-label={soundOn ? "Couper le son" : "Activer le son"}
-            >
-              {soundOn ? "🔔" : "🔕"}
-            </button>
-            <button
-              className="iconbtn"
-              onClick={undo}
-              disabled={!history.length}
-            >
-              ↶ Annuler
-            </button>
-            <button className="iconbtn" onClick={() => setManageOpen(true)}>
-              Gérer
-            </button>
+
+          <div className="tbar">
+            <div className="meta">
+              <div>
+                <span>Main</span>
+                <b className="num">#{s.handNumber}</b>
+              </div>
+              <div>
+                <span>Blindes</span>
+                <b className="num">
+                  {fmt(s.config.sb)}/{fmt(s.config.bb)}
+                </b>
+              </div>
+              <div>
+                <span>Joueurs</span>
+                <b className="num">{dealtCount}</b>
+              </div>
+            </div>
           </div>
+
+          {bannerEl}
         </div>
+      </div>
 
-        <div className="tbar">
-          <div className="meta">
-            <div>
-              <span>Main</span>
-              <b className="num">#{s.handNumber}</b>
-            </div>
-            <div>
-              <span>Blindes</span>
-              <b className="num">
-                {fmt(s.config.sb)}/{fmt(s.config.bb)}
-              </b>
-            </div>
-            <div>
-              <span>Joueurs</span>
-              <b className="num">{dealtCount}</b>
-            </div>
-          </div>
-        </div>
+      {/* MAIN — table + contenu */}
+      <div className="pk-game-main">
 
-        {narrow && potBlock}
-        {narrow && bannerEl}
-        {!narrow && bannerEl}
-
+        {/* TABLE OVALE — plein écran */}
         {!narrow && (
-          /* ---- table ovale (grand écran) ---- */
+          <div className="pk-game-zone">
           <div className="table-oval">
             <div className="felt-oval" />
             <div className="oval-pot">
@@ -2230,6 +2248,7 @@ export default function App() {
                 </div>
               );
             })}
+            {/* cartes distribuées — animation (DOM impératif via ref) */}
             {/* mises "devant" chaque joueur, à ~60% vers le pot central */}
             {s.players.map((p, i) => {
               if (!(p.betThisStreet > 0)) return null;
@@ -2251,10 +2270,13 @@ export default function App() {
               );
             })}
           </div>
+          </div>
         )}
 
-        {/* SEATS (compact) */}
+        {/* SIÈGES COMPACTS (mobile < 560 px) */}
         {narrow && (
+          <div style={{ padding: "0 16px" }}>
+            {potBlock}
         <div className="seats">
           {s.players.map((p, i) => {
             const isAct = actor && s.toAct === i;
@@ -2307,7 +2329,11 @@ export default function App() {
             );
           })}
         </div>
+          </div>
         )}
+
+        {/* CARTES DE TRANSITION — centrées, largeur raisonnable */}
+        <div className="pk-game-cards">
 
         {/* GATE: distribute community cards */}
         {s.phase === "playing" &&
@@ -2325,11 +2351,7 @@ export default function App() {
                 </p>
                 <button
                   className="bigbtn gold"
-                  onClick={() =>
-                    act((st) => {
-                      st.awaitingDeal = null;
-                    })
-                  }
+                  onClick={() => act((st) => { st.awaitingDeal = null; })}
                 >
                   Cartes distribuées — continuer
                 </button>
@@ -2444,7 +2466,9 @@ export default function App() {
             </div>
           </div>
         )}
-      </div>
+
+        </div>{/* /pk-game-cards */}
+      </div>{/* /pk-game-main */}
 
       {/* ACTION DOCK */}
       {actor && (
